@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hw2-db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: marketplace
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d marketplace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  flyway:
+    image: flyway/flyway:10-alpine
+    platform: linux/amd64
+    container_name: hw2-flyway
+    command:
+      - -url=jdbc:postgresql://db:5432/marketplace
+      - -user=app
+      - -password=app
+      - -connectRetries=20
+      - -baselineOnMigrate=true
+      - migrate
+    volumes:
+      - ./migrations:/flyway/sql
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./service
+    container_name: hw2-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://app:app@db:5432/marketplace
+    ports:
+      - "8081:8080"
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  db_data:

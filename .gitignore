@@ -1,0 +1,15 @@
+# Сгенерированный server из OpenAPI (контроллеры + DTO).
+# Регенерируется командой `make generate`.
+service/openapi_server/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.env
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
